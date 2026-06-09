@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>生活玩家測驗</title>
+  <style>
+    :root{
+      --bg:#fff7e8;
+      --card:#ffffff;
+      --ink:#2f2a24;
+      --muted:#6d6258;
+      --accent:#f08b3e;
+      --accent2:#ffd48f;
+      --line:#eadbc9;
+      --good:#2f7d67;
+      --shadow:0 12px 30px rgba(87,55,24,.14);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      background:radial-gradient(circle at top,#fff2cf 0,#fff7e8 42%,#f8efe1 100%);
+      color:var(--ink);
+      line-height:1.55;
+    }
+    .wrap{width:min(720px,100%);margin:0 auto;padding:18px 14px 34px;}
+    .hero{
+      background:linear-gradient(145deg,#fff,#fff0d5);
+      border:1px solid rgba(240,139,62,.22);
+      border-radius:28px;
+      padding:24px 18px;
+      box-shadow:var(--shadow);
+      text-align:center;
+      margin:10px 0 18px;
+    }
+    .badge{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;color:#9a5b24;font-size:14px;margin-bottom:10px;}
+    h1{font-size:31px;margin:6px 0 8px;letter-spacing:.5px;}
+    .subtitle{font-size:17px;color:var(--muted);margin:0 auto 16px;max-width:540px;}
+    .startBtn,.primaryBtn,.ghostBtn,.shareBtn{
+      border:0;border-radius:18px;padding:15px 18px;font-size:19px;font-weight:850;cursor:pointer;width:100%;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .startBtn,.primaryBtn{background:linear-gradient(135deg,var(--accent),#ffb45d);color:#fff;box-shadow:0 8px 18px rgba(240,139,62,.28);}
+    .ghostBtn{background:#fff;border:1px solid var(--line);color:#6a4a28;margin-top:10px;}
+    .shareBtn{background:#06c755;color:#fff;margin-top:10px;}
+    .meta{font-size:14px;color:#8b7b6a;margin-top:12px;}
+    .card{background:rgba(255,255,255,.94);border:1px solid rgba(234,219,201,.9);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0;}
+    .qTop{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .qNo{background:#32291f;color:#fff;border-radius:14px;padding:6px 10px;font-size:16px;font-weight:900;min-width:48px;text-align:center;}
+    .qHint{font-size:14px;color:var(--muted);font-weight:700;}
+    .question{font-size:22px;font-weight:900;margin:10px 0 14px;}
+    .scene{font-size:18px;background:#fff7e8;border-left:5px solid var(--accent2);padding:12px 13px;border-radius:14px;margin:8px 0 12px;color:#3d342b;}
+    .options{display:grid;gap:11px;}
+    .option{
+      display:flex;gap:12px;align-items:center;width:100%;padding:16px 14px;border:2px solid var(--line);border-radius:18px;background:#fff;
+      text-align:left;font-size:19px;font-weight:750;color:var(--ink);cursor:pointer;transition:.15s ease;
+    }
+    .option:active{transform:scale(.99)}
+    .option.selected{border-color:var(--accent);background:#fff3df;box-shadow:0 0 0 4px rgba(240,139,62,.13)}
+    .letter{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;height:34px;border-radius:50%;background:#f1e4d3;color:#6e4b27;font-weight:950;}
+    .selected .letter{background:var(--accent);color:#fff;}
+    .progressWrap{height:10px;background:#f0e0cf;border-radius:999px;overflow:hidden;margin:18px 4px 10px;}
+    .progress{height:100%;background:linear-gradient(90deg,#f08b3e,#ffc06e);width:0%;transition:.25s ease;}
+    .nav{display:flex;gap:10px;margin-top:14px;}
+    .nav .ghostBtn,.nav .primaryBtn{font-size:17px;padding:13px 12px;margin:0;}
+    .nav .ghostBtn{width:38%;}.nav .primaryBtn{width:62%;}
+    .primaryBtn:disabled{background:#d7c8b8;color:#fff;box-shadow:none;cursor:not-allowed;}
+    .hidden{display:none!important;}
+    #resultCanvas{width:100%;max-width:520px;border-radius:24px;box-shadow:var(--shadow);display:block;margin:12px auto;background:#fff;}
+    .resultText{text-align:center;}
+    .roleEmoji{font-size:58px;margin:4px 0 0;}
+    .roleTitle{font-size:30px;font-weight:950;margin:0 0 6px;}
+    .roleLine{font-size:19px;color:#5e5146;margin:0 auto 10px;max-width:560px;}
+    .tips{background:#fff8ec;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;margin:14px 0 0;}
+    .tips h3{margin:0 0 7px;font-size:18px;}.tips p{margin:0;color:#5d5148;font-size:17px;}
+    .footerNote{font-size:13px;color:#927f6c;text-align:center;margin-top:16px;}
+    @media (min-width:640px){
+      .wrap{padding-top:26px}.hero{padding:32px 30px}h1{font-size:42px}.subtitle{font-size:19px}.question{font-size:25px}.scene{font-size:20px}.option{font-size:20px;padding:18px 16px;}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="intro" class="hero">
+      <h1>🎮 生活玩家測驗</h1>
+      <p class="subtitle">10 個生活小情境，看看你是哪一種生活玩家。沒有標準答案，選比較像你的第一反應就好。</p>
+      <button class="startBtn" onclick="startQuiz()">開始測驗</button>
+      <div class="meta">約 1 分鐘完成｜結果會變成角色卡</div>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div class="progressWrap"><div id="progress" class="progress"></div></div>
+      <div id="qCard" class="card"></div>
+      <div class="nav">
+        <button id="prevBtn" class="ghostBtn" onclick="prevQuestion()">上一題</button>
+        <button id="nextBtn" class="primaryBtn" onclick="nextQuestion()">下一題</button>
+      </div>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="card resultText">
+        <canvas id="resultCanvas" width="1080" height="1350"></canvas>
+        <button class="shareBtn" onclick="shareResult()">分享到 LINE / 傳給朋友</button>
+        <button class="ghostBtn" onclick="downloadCard()">下載角色卡圖片</button>
+        <button class="ghostBtn" onclick="restartQuiz()">再玩一次</button>
+      </div>
+      <div class="footerNote">小提醒：這是生活風格小測驗，結果沒有好壞，每一型都有自己的可愛之處。</div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        scene:'經過一家店，門口寫著：「今天限定，送完為止」。',
+        a:'有空的話，我會進去看看',
+        b:'我會先看小字寫什麼',
+        points:{A:{curiosity:1, fomo:1}, B:{detail:1, verify:1}}
+      },
+      {
+        scene:'社區活動現場有摸彩券，工作人員說：「先拿先有」。',
+        a:'先拿一張再說',
+        b:'等一下再看看',
+        points:{A:{fomo:1, action:1}, B:{steady:1}}
+      },
+      {
+        scene:'夜市兩攤都賣地瓜球，一攤排很長，一攤不用排。',
+        a:'我會先買不用排的那攤',
+        b:'我會想試試排隊那攤',
+        points:{A:{steady:1}, B:{social:1, curiosity:1}}
+      },
+      {
+        scene:'朋友神秘地說：「這件事我晚點跟你講。」',
+        a:'我會一直猜是什麼事',
+        b:'等他自己說就好',
+        points:{A:{curiosity:1, fomo:1}, B:{steady:1}}
+      },
+      {
+        scene:'聚會時有人說：「這家店最近很多人推薦。」',
+        a:'我會想找時間去試試',
+        b:'我會想先聽聽大家怎麼說',
+        points:{A:{action:1, social:1}, B:{verify:1, detail:1}}
+      },
+      {
+        scene:'抽獎活動今天最後一天。',
+        a:'我會先看獎品喜不喜歡',
+        b:'我會先看要填什麼資料',
+        points:{A:{fomo:1, curiosity:1}, B:{detail:1, verify:1}}
+      },
+      {
+        scene:'看到一個包裝很漂亮的小禮物，上面寫著「驚喜小物」。',
+        a:'我會想趕快打開',
+        b:'我會先猜裡面是什麼',
+        points:{A:{action:1, curiosity:1}, B:{curiosity:1, steady:1}}
+      },
+      {
+        scene:'市場裡有攤販喊：「最後幾包，賣完就沒有了！」',
+        a:'我會想先靠近看看',
+        b:'我會覺得常常都這樣喊',
+        points:{A:{fomo:1, action:1}, B:{steady:1, verify:1}}
+      },
+      {
+        scene:'朋友約你去一家新開的店。',
+        a:'可以啊，去看看也不錯',
+        b:'我會先問在哪裡、賣什麼',
+        points:{A:{action:1, curiosity:1}, B:{detail:1, verify:1}}
+      },
+      {
+        scene:'看電視猜謎節目，主持人說：「答案就在剛剛的線索裡」。',
+        a:'我會先猜一個答案',
+        b:'我會回想剛剛有哪些線索',
+        points:{A:{action:1}, B:{detail:1, verify:1}}
+      }
+    ];
+
+    const roleDefs = {
+      detective:{emoji:'🦉', title:'線索偵探', line:'你很會注意事情的來龍去脈，常常能看到別人忽略的小地方。', color:'#4f6f8f'},
+      captain:{emoji:'🧭', title:'探險隊長', line:'你喜歡新鮮感，也保有自己的步調；生活裡常常能找到剛剛好的平衡。', color:'#2f7d67'},
+      hunter:{emoji:'🦊', title:'尋寶獵人', line:'你對有趣的消息和新機會很敏銳，常常比別人更快發現生活中的亮點。', color:'#d9772f'},
+      collector:{emoji:'🐿️', title:'驚喜收藏家', line:'你行動力強，好奇心也旺盛；看到新鮮事，常會想親自體驗看看。', color:'#b65b45'}
+    };
+
+    const roleComments = {
+      detective:{
+        low:'你很擅長觀察細節，常能注意到別人沒發現的小地方。',
+        mid:'你喜歡把事情拼湊完整，理解事情的來龍去脈會讓你更有安全感。',
+        high:'你天生帶著偵探精神，遇到有趣的事，總喜歡再多看幾眼、多想一下。'
+      },
+      captain:{
+        low:'你喜歡探索，也喜歡規劃，常能在冒險和穩定之間找到平衡。',
+        mid:'你對未知的事物抱持開放態度，同時保有自己的節奏。',
+        high:'你願意嘗試不同的體驗，常常因為一句話、一個念頭就開啟新的旅程。'
+      },
+      hunter:{
+        low:'你喜歡發掘有趣的新事物，但通常會按照自己的步調慢慢了解。',
+        mid:'你對生活中的機會很敏銳，朋友常常還沒發現，你已經先注意到了。',
+        high:'你的雷達很靈敏，哪裡有新消息、新活動、新體驗，總是特別容易吸引你的目光。'
+      },
+      collector:{
+        low:'你喜歡生活中的新鮮感，也願意給有趣的人事物一個機會。對你來說，日子最好有一點意外的小驚喜。',
+        mid:'你對新鮮事特別有感，常常比身邊的人更早發現有趣的活動、店家或話題。',
+        high:'你的好奇心很旺盛，看到沒見過的東西，總會想多了解一點。生活在你眼裡，常常充滿值得探索的小發現。'
+      }
+    };
+
+    let idx = 0;
+    let answers = Array(questions.length).fill(null);
+
+    function startQuiz(){
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('quiz').classList.remove('hidden');
+      renderQuestion();
+    }
+    function renderQuestion(){
+      const q = questions[idx];
+      document.getElementById('progress').style.width = ((idx)/questions.length*100) + '%';
+      document.getElementById('qCard').innerHTML = `
+        <div class="qTop"><div class="qNo">${idx+1}/10</div><div class="qHint">如果是你，第一個反應比較像哪一句？</div></div>
+        <div class="scene">${q.scene}</div>
+        <div class="options">
+          <button class="option ${answers[idx]==='A'?'selected':''}" onclick="choose('A')"><span class="letter">A</span><span>${q.a}</span></button>
+          <button class="option ${answers[idx]==='B'?'selected':''}" onclick="choose('B')"><span class="letter">B</span><span>${q.b}</span></button>
+        </div>`;
+      const prevBtn = document.getElementById('prevBtn');
+      prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = idx === questions.length-1 ? '看結果' : '下一題';
+      nextBtn.disabled = !answers[idx];
+    }
+    function choose(v){answers[idx]=v;renderQuestion();}
+    function prevQuestion(){ if(idx>0){idx--;renderQuestion();} }
+    function nextQuestion(){
+      if(!answers[idx]){ alert('請先選一個比較像你的反應喔'); return; }
+      if(idx < questions.length-1){ idx++; renderQuestion(); }
+      else showResult();
+    }
+
+    function tally(){
+      const s = {curiosity:0, fomo:0, social:0, action:0, detail:0, verify:0, steady:0};
+      questions.forEach((q,i)=>{
+        const p = q.points[answers[i]] || {};
+        Object.keys(p).forEach(k=>s[k]+=p[k]);
+      });
+      const openness = s.curiosity + s.fomo + s.social + s.action;
+      const guard = s.detail + s.verify + s.steady;
+      let role;
+      if(guard >= openness + 3) role = 'detective';
+      else if(openness >= guard + 5) role = 'collector';
+      else if(openness >= guard + 2) role = 'hunter';
+      else role = 'captain';
+      let tone = 'mid';
+      if(openness <= guard) tone = 'low';
+      if(openness >= guard + 4 || (s.fomo + s.social + s.action) >= 8) tone = 'high';
+      return {s, openness, guard, role, tone};
+    }
+    function showResult(){
+      document.getElementById('progress').style.width = '100%';
+      const r = tally();
+      const role = roleDefs[r.role];
+      const comment = roleComments[r.role][r.tone];
+      document.getElementById('quiz').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+      drawCard(role, comment, r);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines=5){
+      const chars = Array.from(text); let line=''; let lines=[];
+      for(const ch of chars){
+        const test=line+ch;
+        if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line=ch; }
+        else line=test;
+      }
+      if(line) lines.push(line);
+      lines = lines.slice(0,maxLines);
+      lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));
+      return y + lines.length*lineHeight;
+    }
+    function drawCard(role, comment, r){
+      const c = document.getElementById('resultCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0,0,c.width,c.height);
+      const g = ctx.createLinearGradient(0,0,1080,1350);
+      g.addColorStop(0,'#fff7e8'); g.addColorStop(1,'#ffe0ad');
+      ctx.fillStyle = g; ctx.fillRect(0,0,1080,1350);
+
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx,80,90,920,1170,56,true,false);
+
+      ctx.fillStyle = role.color;
+      roundRect(ctx,80,90,920,280,56,true,false);
+      ctx.fillStyle = '#fff';
+      ctx.font='900 58px sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText('生活玩家測驗',540,185);
+      ctx.font='132px sans-serif';
+      ctx.fillText(role.emoji,540,330);
+
+      ctx.fillStyle = '#2f2a24';
+      ctx.font='900 82px sans-serif';
+      ctx.fillText(role.title,540,520);
+
+      ctx.fillStyle='#fff8ec';
+      roundRect(ctx,140,660,800,360,34,true,false);
+      ctx.fillStyle=role.color;
+      ctx.font='900 42px sans-serif';
+      ctx.textAlign='left';
+      ctx.fillText('你的生活小語',185,745);
+      ctx.fillStyle='#3d342b';
+      ctx.font='500 38px sans-serif';
+      wrapText(ctx, comment, 185, 825, 710, 58, 5);
+
+      ctx.textAlign='center';
+      ctx.fillStyle='#8b7b6a';
+      ctx.font='500 30px sans-serif';
+      ctx.fillText('把你的角色傳給朋友，看看大家是哪一型',540,1160);
+    }
+    function roundRect(ctx,x,y,w,h,r,fill,stroke){
+      ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath(); if(fill)ctx.fill(); if(stroke)ctx.stroke();
+    }
+    function downloadCard(){
+      const a = document.createElement('a');
+      a.download = '生活玩家角色卡.png';
+      a.href = document.getElementById('resultCanvas').toDataURL('image/png');
+      a.click();
+    }
+    async function shareResult(){
+      const r = tally(); const role = roleDefs[r.role]; const comment = roleComments[r.role][r.tone];
+      const text = `我剛玩了「生活玩家測驗」，我是${role.emoji}${role.title}！\n你也玩玩看：${location.href}`;
+      try{
+        const canvas = document.getElementById('resultCanvas');
+        canvas.toBlob(async blob=>{
+          const file = new File([blob], '生活玩家角色卡.png', {type:'image/png'});
+          if(navigator.canShare && navigator.canShare({files:[file]})){
+            await navigator.share({title:'生活玩家測驗', text, files:[file]});
+          }else if(navigator.share){
+            await navigator.share({title:'生活玩家測驗', text});
+          }else{
+            location.href = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+          }
+        });
+      }catch(e){
+        location.href = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+      }
+    }
+    function restartQuiz(){ idx=0; answers=Array(questions.length).fill(null); document.getElementById('result').classList.add('hidden'); document.getElementById('intro').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+  </script>
+</body>
+</html>
